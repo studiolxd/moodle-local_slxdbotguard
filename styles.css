@@ -1,4 +1,4 @@
 /* Honeypot of local_slxdbotguard: out of sight, out of the tab order and out of the accessibility tree. */
 #fitem_id_slxdbotguard_website {
-    display: none !important;
+    display: none;
 }
