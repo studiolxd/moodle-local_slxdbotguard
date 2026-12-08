@@ -37,17 +37,29 @@ require_once($CFG->libdir . '/filelib.php');
 #[CoversClass(turnstile::class)]
 final class turnstile_test extends \advanced_testcase {
     /**
+     * @var string Public dummy site key published by Cloudflare for testing (always passes); not a credential.
+     * See https://developers.cloudflare.com/turnstile/troubleshooting/testing/
+     */
+    private const TEST_SITE_KEY = '1x00000000000000000000AA';
+
+    /**
+     * @var string Public dummy secret key published by Cloudflare for testing (always passes); not a credential.
+     * See https://developers.cloudflare.com/turnstile/troubleshooting/testing/
+     */
+    private const TEST_SECRET_KEY = '1x0000000000000000000000000000000AA';
+
+    /**
      * Turnstile is only configured with both keys.
      */
     public function test_is_configured(): void {
         $this->resetAfterTest();
 
         $this->assertFalse(turnstile::is_configured());
-        set_config('sitekey', '1x00000000000000000000AA', 'local_slxdbotguard');
+        set_config('sitekey', self::TEST_SITE_KEY, 'local_slxdbotguard');
         $this->assertFalse(turnstile::is_configured());
-        set_config('secretkey', '1x0000000000000000000000000000000AA', 'local_slxdbotguard');
+        set_config('secretkey', self::TEST_SECRET_KEY, 'local_slxdbotguard');
         $this->assertTrue(turnstile::is_configured());
-        $this->assertSame('1x00000000000000000000AA', turnstile::get_site_key());
+        $this->assertSame(self::TEST_SITE_KEY, turnstile::get_site_key());
     }
 
     /**
@@ -94,8 +106,8 @@ final class turnstile_test extends \advanced_testcase {
     #[DataProvider('verify_provider')]
     public function test_verify(array|string $answer, string $expected): void {
         $this->resetAfterTest();
-        set_config('sitekey', '1x00000000000000000000AA', 'local_slxdbotguard');
-        set_config('secretkey', '1x0000000000000000000000000000000AA', 'local_slxdbotguard');
+        set_config('sitekey', self::TEST_SITE_KEY, 'local_slxdbotguard');
+        set_config('secretkey', self::TEST_SECRET_KEY, 'local_slxdbotguard');
 
         \curl::mock_response(is_array($answer) ? json_encode($answer) : $answer);
         $this->assertSame($expected, turnstile::verify('token', guard::FORM_SIGNUP));

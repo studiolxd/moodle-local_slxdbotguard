@@ -49,6 +49,18 @@ require_once($CFG->dirroot . '/local/slxdbotguard/lib.php');
 #[CoversFunction('local_slxdbotguard_validate_extend_forgot_password_form')]
 final class guard_test extends \advanced_testcase {
     /**
+     * @var string Public dummy site key published by Cloudflare for testing (always passes); not a credential.
+     * See https://developers.cloudflare.com/turnstile/troubleshooting/testing/
+     */
+    private const TEST_SITE_KEY = '1x00000000000000000000AA';
+
+    /**
+     * @var string Public dummy secret key published by Cloudflare for testing (always passes); not a credential.
+     * See https://developers.cloudflare.com/turnstile/troubleshooting/testing/
+     */
+    private const TEST_SECRET_KEY = '1x0000000000000000000000000000000AA';
+
+    /**
      * Sets the default settings (as installed) and a minimum time that the tests do not have to wait for.
      */
     protected function setUp(): void {
@@ -96,8 +108,8 @@ final class guard_test extends \advanced_testcase {
      * Sets the Turnstile test keys.
      */
     private function configure_turnstile(): void {
-        set_config('sitekey', '1x00000000000000000000AA', 'local_slxdbotguard');
-        set_config('secretkey', '1x0000000000000000000000000000000AA', 'local_slxdbotguard');
+        set_config('sitekey', self::TEST_SITE_KEY, 'local_slxdbotguard');
+        set_config('secretkey', self::TEST_SECRET_KEY, 'local_slxdbotguard');
     }
 
     /**
