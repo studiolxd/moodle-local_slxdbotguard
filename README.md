@@ -65,6 +65,11 @@ desarrollo, las claves de prueba de Cloudflare evitan dar de alta el host:
 - **Colocación**: el registro llama a la extensión antes de la política del sitio y los botones; contraseña olvidada,
   al principio del formulario. El módulo AMD `local_slxdbotguard/turnstile` mueve el desafío justo antes del botón de
   enviar y después lo pinta (renderizado explícito: mover un iframe ya pintado lo recargaría).
+- **Script de Cloudflare**: con las claves de Turnstile puestas, ese módulo carga en la página el script oficial del
+  widget, `https://challenges.cloudflare.com/turnstile/v0/api.js`. Cloudflare exige cargarlo desde su dominio: no se
+  puede alojar en el plugin ni fijar a una versión. Es el único código remoto que se ejecuta, y solo en los formularios
+  protegidos (registro y contraseña olvidada). Un sitio con política de seguridad de contenidos (CSP) debe permitir
+  `challenges.cloudflare.com` en `script-src` y `frame-src`.
 - **Testigo**: se lee de la petición, no de los datos del formulario: si falta, el formulario rellenaría el campo
   con su valor por defecto (un testigo nuevo) y el envío parecería válido. El secreto con el que se firma se crea la
   primera vez (`local_slxdbotguard/secret`).
