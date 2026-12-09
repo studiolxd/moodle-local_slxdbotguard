@@ -18,6 +18,7 @@ namespace local_slxdbotguard;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 
+#[CoversClass(form_timer::class)]
 /**
  * Tests for the form timer.
  *
@@ -26,7 +27,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \local_slxdbotguard\form_timer
  */
-#[CoversClass(form_timer::class)]
 final class form_timer_test extends \advanced_testcase {
     /**
      * A token older than the minimum time is valid.

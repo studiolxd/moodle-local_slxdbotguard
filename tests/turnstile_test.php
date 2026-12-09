@@ -24,6 +24,7 @@ defined('MOODLE_INTERNAL') || die();
 global $CFG;
 require_once($CFG->libdir . '/filelib.php');
 
+#[CoversClass(turnstile::class)]
 /**
  * Tests for the Turnstile verification.
  *
@@ -34,7 +35,6 @@ require_once($CFG->libdir . '/filelib.php');
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \local_slxdbotguard\turnstile
  */
-#[CoversClass(turnstile::class)]
 final class turnstile_test extends \advanced_testcase {
     /**
      * @var string Public dummy site key published by Cloudflare for testing (always passes); not a credential.

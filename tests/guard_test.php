@@ -30,6 +30,13 @@ require_once($CFG->dirroot . '/login/signup_form.php');
 require_once($CFG->dirroot . '/login/forgot_password_form.php');
 require_once($CFG->dirroot . '/local/slxdbotguard/lib.php');
 
+#[CoversClass(guard::class)]
+#[CoversClass(honeypot::class)]
+#[CoversClass(bot_detected::class)]
+#[CoversFunction('local_slxdbotguard_extend_signup_form')]
+#[CoversFunction('local_slxdbotguard_validate_extend_signup_form')]
+#[CoversFunction('local_slxdbotguard_extend_forgot_password_form')]
+#[CoversFunction('local_slxdbotguard_validate_extend_forgot_password_form')]
 /**
  * Tests for the guard: the checks added to the forms and their validation.
  *
@@ -40,13 +47,6 @@ require_once($CFG->dirroot . '/local/slxdbotguard/lib.php');
  * @covers     \local_slxdbotguard\honeypot
  * @covers     \local_slxdbotguard\event\bot_detected
  */
-#[CoversClass(guard::class)]
-#[CoversClass(honeypot::class)]
-#[CoversClass(bot_detected::class)]
-#[CoversFunction('local_slxdbotguard_extend_signup_form')]
-#[CoversFunction('local_slxdbotguard_validate_extend_signup_form')]
-#[CoversFunction('local_slxdbotguard_extend_forgot_password_form')]
-#[CoversFunction('local_slxdbotguard_validate_extend_forgot_password_form')]
 final class guard_test extends \advanced_testcase {
     /**
      * @var string Public dummy site key published by Cloudflare for testing (always passes); not a credential.
