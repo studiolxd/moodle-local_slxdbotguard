@@ -102,6 +102,7 @@ final class turnstile_test extends \advanced_testcase {
      *
      * @param array|string $answer Answer of siteverify (an array is encoded as JSON).
      * @param string $expected Expected result.
+     * @dataProvider verify_provider
      */
     #[DataProvider('verify_provider')]
     public function test_verify(array|string $answer, string $expected): void {

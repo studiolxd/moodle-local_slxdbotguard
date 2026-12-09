@@ -16,14 +16,14 @@ LXD; es genérico (sin textos ni datos de ninguna organización).
 
 ## Requisitos
 
-- Moodle 5.3 (`requires = 2026100500`, `supported = [503, 503]`) y PHP 8.3 o superior.
+- Moodle 4.5 a 5.3 (`requires = 2024100700`, `supported = [405, 503]`) y PHP 8.1 o superior (el mínimo que exija la versión de Moodle).
 - Sin dependencias de otros plugins.
 - Para Turnstile: un widget creado en el panel de Cloudflare y salida HTTPS del servidor a
   `challenges.cloudflare.com`.
 
 ## Instalación
 
-1. Copiar la carpeta en `public/local/slxdbotguard`.
+1. Copiar la carpeta en `local/slxdbotguard` (en Moodle 5.1 o superior, `public/local/slxdbotguard`).
 2. Ejecutar la actualización: *Administración del sitio > Notificaciones*, o `php admin/cli/upgrade.php`.
 3. Poner las claves de Turnstile (abajo). Sin ellas, el plugin ya aplica el campo trampa y el testigo de tiempo.
 
@@ -60,7 +60,7 @@ desarrollo, las claves de prueba de Cloudflare evitan dar de alta el host:
 
 ## Cómo funciona
 
-- **Puntos de integración** (verificados en el core de Moodle 5.3): los callbacks `extend_signup_form`,
+- **Puntos de integración** (verificados en el core de Moodle 4.5 a 5.3): los callbacks `extend_signup_form`,
   `validate_extend_signup_form`, `extend_forgot_password_form` y `validate_extend_forgot_password_form`.
 - **Colocación**: el registro llama a la extensión antes de la política del sitio y los botones; contraseña olvidada,
   al principio del formulario. El módulo AMD `local_slxdbotguard/turnstile` mueve el desafío justo antes del botón de
