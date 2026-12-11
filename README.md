@@ -1,96 +1,99 @@
-# Protección contra bots (`local_slxdbotguard`)
+# Bot guard (`local_slxdbotguard`)
 
-Plugin local de Moodle que protege el **formulario de registro** (`login/signup.php`) y el de **contraseña olvidada**
-(`login/forgot_password.php`) frente a bots, sin tocar el núcleo. Combina tres comprobaciones:
+Español: [README.es.md](README.es.md)
 
-1. **Campo trampa (honeypot)**: un campo «Sitio web» que las personas no ven (`display: none`, fuera del orden de
-   tabulación y del árbol de accesibilidad) y que los bots sencillos rellenan.
-2. **Testigo de tiempo firmado**: el formulario lleva un campo oculto con la hora en que se mostró, firmada con HMAC.
-   Se rechazan los envíos sin testigo válido (enviados directamente al script, sin cargar el formulario) y, si se
-   configura un tiempo mínimo, los enviados más rápido de lo que una persona puede rellenarlo.
-3. **Cloudflare Turnstile**: el desafío de Cloudflare, verificado en el servidor (`siteverify`), comprobando que la
-   respuesta es de ese mismo formulario (`action`).
+Moodle local plugin that protects the **sign-up form** (`login/signup.php`) and the **forgotten password form**
+(`login/forgot_password.php`) against bots, without changing Moodle core. It combines three checks:
 
-Las comprobaciones locales van primero: si ya han marcado el envío, no se llama a Cloudflare. Desarrollado por Studio
-LXD; es genérico (sin textos ni datos de ninguna organización).
+1. **Honeypot field**: a "Website" field that people do not see (`display: none`, out of the tab order and the
+   accessibility tree) and that simple bots fill in.
+2. **Signed time token**: the form carries a hidden field with the time it was shown, signed with HMAC. Submissions
+   without a valid token (sent directly to the script, without loading the form) are rejected and, if a minimum time is
+   set, so are those sent faster than a person can fill in the form.
+3. **Cloudflare Turnstile**: Cloudflare's challenge, verified on the server (`siteverify`), checking that the response
+   belongs to that same form (`action`).
 
-## Requisitos
+The local checks run first: if they have already flagged the submission, Cloudflare is not called. Developed by Studio
+LXD; it is generic (no texts or data from any organisation).
 
-- Moodle 4.5 a 5.3 (`requires = 2024100700`, `supported = [405, 503]`) y PHP 8.1 o superior (el mínimo que exija la versión de Moodle).
-- Sin dependencias de otros plugins.
-- Para Turnstile: un widget creado en el panel de Cloudflare y salida HTTPS del servidor a
+## Requirements
+
+- Moodle 4.5 to 5.3 (`requires = 2024100700`, `supported = [405, 503]`) and PHP 8.1 or later (the minimum required by
+  your Moodle version).
+- No dependencies on other plugins.
+- For Turnstile: a widget created in the Cloudflare dashboard, and outbound HTTPS from the server to
   `challenges.cloudflare.com`.
 
-## Instalación
+## Installation
 
-1. Copiar la carpeta en `local/slxdbotguard` (en Moodle 5.1 o superior, `public/local/slxdbotguard`).
-2. Ejecutar la actualización: *Administración del sitio > Notificaciones*, o `php admin/cli/upgrade.php`.
-3. Poner las claves de Turnstile (abajo). Sin ellas, el plugin ya aplica el campo trampa y el testigo de tiempo.
+1. Copy the folder to `local/slxdbotguard` (on Moodle 5.1 or later, `public/local/slxdbotguard`).
+2. Run the upgrade: *Site administration > Notifications*, or `php admin/cli/upgrade.php`.
+3. Enter the Turnstile keys (see below). Without them, the plugin already applies the honeypot and the time token.
 
-## Configuración
+## Configuration
 
-*Administración del sitio > Plugins > Plugins locales > Protección contra bots*:
+*Site administration > Plugins > Local plugins > Bot guard*:
 
-| Ajuste | Nombre | Por defecto | Qué hace |
+| Setting | Name | Default | What it does |
 |---|---|---|---|
-| Formulario de registro | `protectsignup` | Sí | Añade las comprobaciones al registro. |
-| Formulario de contraseña olvidada | `protectforgotpassword` | Sí | Añade las comprobaciones a contraseña olvidada. |
-| Modo | `mode` | Rechazar y anotar | `enforce` rechaza los envíos marcados; `log` solo los anota y los deja pasar, para probar antes de aplicar. |
-| Campo trampa | `honeypot` | Sí | Añade y comprueba el campo trampa. |
-| Tiempo mínimo | `mintime` | 3 s | Por debajo, el envío se marca. Con 0 solo se exige un testigo válido. |
-| Clave del sitio / Clave secreta | `sitekey` / `secretkey` | Vacías | Turnstile se activa con las dos. |
-| Dejar pasar si Cloudflare no responde | `failopen` | Sí | Si no se puede verificar con Cloudflare, el envío pasa (las comprobaciones locales siguen aplicándose). |
+| Sign-up form | `protectsignup` | Yes | Adds the checks to the sign-up form. |
+| Forgotten password form | `protectforgotpassword` | Yes | Adds the checks to the forgotten password form. |
+| Mode | `mode` | Reject and log | `enforce` rejects flagged submissions; `log` only logs them and lets them through, to test before enforcing. |
+| Honeypot | `honeypot` | Yes | Adds and checks the honeypot field. |
+| Minimum time to fill in the form | `mintime` | 3 s | Below this, the submission is flagged. With 0, only a valid token is required. |
+| Site key / Secret key | `sitekey` / `secretkey` | Empty | Turnstile is on when both are set. |
+| Let submissions through if Cloudflare is unreachable | `failopen` | Yes | If the response cannot be verified with Cloudflare, the submission goes through (the local checks still apply). |
 
-Los envíos marcados se anotan en el registro estándar con el evento `\local_slxdbotguard\event\bot_detected`
-(«Bot detectado en un formulario»), con el formulario, los motivos (`honeypot`, `timer_missing`, `timer_invalid`,
-`timer_too_fast`, `turnstile_missing`, `turnstile_failed`, `turnstile_unavailable`) y si se rechazó. Al rechazar,
-el formulario muestra un mensaje genérico junto al desafío, salvo cuando solo falta completar Turnstile, para no
-indicar a un bot qué comprobación ha fallado.
+Flagged submissions are recorded in the standard log with the event `\local_slxdbotguard\event\bot_detected`
+("Bot detected in a form"), including the form, the reasons (`honeypot`, `timer_missing`, `timer_invalid`,
+`timer_too_fast`, `turnstile_missing`, `turnstile_failed`, `turnstile_unavailable`) and whether it was rejected. When a
+submission is rejected, the form shows a generic message next to the challenge, except when only the Turnstile
+challenge is missing, so as not to tell a bot which check failed.
 
-### Claves de Turnstile
+### Turnstile keys
 
-En el panel de Cloudflare: *Turnstile > Add widget*, modo **Managed**, con el nombre de host del sitio. En un sitio de
-desarrollo, las claves de prueba de Cloudflare evitan dar de alta el host:
+In the Cloudflare dashboard: *Turnstile > Add widget*, **Managed** mode, with the site's hostname. On a development site,
+Cloudflare's test keys avoid registering the host:
 
-| Clave del sitio | Clave secreta | Resultado |
+| Site key | Secret key | Result |
 |---|---|---|
-| `1x00000000000000000000AA` | `1x0000000000000000000000000000000AA` | Siempre aprueba |
-| `2x00000000000000000000AB` | — | El widget siempre bloquea |
-| — | `2x0000000000000000000000000000000AA` | La verificación siempre falla |
+| `1x00000000000000000000AA` | `1x0000000000000000000000000000000AA` | Always passes |
+| `2x00000000000000000000AB` | — | The widget always blocks |
+| — | `2x0000000000000000000000000000000AA` | Verification always fails |
 
-## Cómo funciona
+## How it works
 
-- **Puntos de integración** (verificados en el core de Moodle 4.5 a 5.3): los callbacks `extend_signup_form`,
-  `validate_extend_signup_form`, `extend_forgot_password_form` y `validate_extend_forgot_password_form`.
-- **Colocación**: el registro llama a la extensión antes de la política del sitio y los botones; contraseña olvidada,
-  al principio del formulario. El módulo AMD `local_slxdbotguard/turnstile` mueve el desafío justo antes del botón de
-  enviar y después lo pinta (renderizado explícito: mover un iframe ya pintado lo recargaría).
-- **Script de Cloudflare**: con las claves de Turnstile puestas, ese módulo carga en la página el script oficial del
-  widget, `https://challenges.cloudflare.com/turnstile/v0/api.js`. Cloudflare exige cargarlo desde su dominio: no se
-  puede alojar en el plugin ni fijar a una versión. Es el único código remoto que se ejecuta, y solo en los formularios
-  protegidos (registro y contraseña olvidada). Un sitio con política de seguridad de contenidos (CSP) debe permitir
-  `challenges.cloudflare.com` en `script-src` y `frame-src`.
-- **Testigo**: se lee de la petición, no de los datos del formulario: si falta, el formulario rellenaría el campo
-  con su valor por defecto (un testigo nuevo) y el envío parecería válido. El secreto con el que se firma se crea la
-  primera vez (`local_slxdbotguard/secret`).
+- **Integration points** (checked against Moodle core 4.5 to 5.3): the callbacks `extend_signup_form`,
+  `validate_extend_signup_form`, `extend_forgot_password_form` and `validate_extend_forgot_password_form`.
+- **Placement**: the sign-up form calls the extension before the site policy and the buttons; the forgotten password
+  form, at the start of the form. The AMD module `local_slxdbotguard/turnstile` moves the challenge just before the
+  submit button and then renders it (explicit rendering: moving an iframe that is already rendered would reload it).
+- **Cloudflare script**: when the Turnstile keys are set, that module loads Cloudflare's official widget script,
+  `https://challenges.cloudflare.com/turnstile/v0/api.js`, on the page. Cloudflare requires loading it from its own
+  domain: it cannot be bundled with the plugin or pinned to a version. It is the only remote code that runs, and only on
+  the protected forms (sign-up and forgotten password). A site with a Content Security Policy (CSP) must allow
+  `challenges.cloudflare.com` in `script-src` and `frame-src`.
+- **Token**: it is read from the request, not from the form data: if it were missing, the form would fill the field
+  with its default value (a new token) and the submission would look valid. The secret used to sign it is created the
+  first time (`local_slxdbotguard/secret`).
 
-## Qué no cubre
+## What it does not cover
 
-- **El inicio de sesión**: no crea cuentas ni envía correos; frente a la fuerza bruta está el bloqueo de cuentas del
-  núcleo (`lockoutthreshold`).
-- **Las vías sin formulario**: `login/token.php` (app móvil y frontends headless) y el registro por servicio web
-  (`auth_email_signup_user`), que no pasa por `validate_extend_signup_form`.
+- **Login**: it does not create accounts or send emails; against brute force there is core's account lockout
+  (`lockoutthreshold`).
+- **Paths without a form**: `login/token.php` (mobile app and headless frontends) and sign-up through the web service
+  (`auth_email_signup_user`), which does not go through `validate_extend_signup_form`.
 
-## Privacidad
+## Privacy
 
-No guarda datos personales propios (los envíos marcados van al registro estándar). Declara como ubicación externa
-Cloudflare Turnstile: el widget recoge datos del navegador y el sitio envía a Cloudflare la respuesta y la IP de quien
-envía el formulario.
+It stores no personal data of its own (flagged submissions go to the standard log). It declares Cloudflare Turnstile as
+an external location: the widget collects browser data, and the site sends Cloudflare the challenge response and the IP
+address of the person who sends the form.
 
-## Desarrollo
+## Development
 
 - Tests: `vendor/bin/phpunit --testsuite local_slxdbotguard_testsuite`.
-- Estilo: `phpcs --standard=moodle-extra` sin avisos.
-- AMD: Grunt no compila un plugin enlazado con un symlink (resuelve la ruta real, fuera del árbol de Moodle). Para
-  regenerar `amd/build`, compilar desde una copia real en `public/local/slxdbotguard` (`npx grunt amd`, con Node 22) y
-  copiar `amd/build` de vuelta al repositorio.
+- Coding style: `phpcs --standard=moodle-extra` with no warnings.
+- AMD: Grunt does not build a plugin linked through a symlink (it resolves the real path, outside the Moodle tree). To
+  regenerate `amd/build`, build from a real copy in `public/local/slxdbotguard` (`npx grunt amd`, with Node 22) and
+  copy `amd/build` back to the repository.
